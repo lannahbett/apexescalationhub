@@ -64,6 +64,13 @@
       "when": 1795350335931,
       "tag": "0008_judge_access_never_joins_team",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795948900691,
+      "tag": "0009_remove_open_board_bootstrap",
+      "breakpoints": true
     }
   ]
 }
