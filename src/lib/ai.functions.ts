@@ -6,6 +6,9 @@ import { customerEmail, rescheduleSchema } from "./work-notes";
 const MODEL = "openai/gpt-oss-120b";
 
 async function groq(system: string, user: string, json = false): Promise<string> {
+  // Every AI feature is metered: only signed-in viewers may reach the provider.
+  const { resolveViewer } = await import("./viewer.server");
+  if (!(await resolveViewer())) throw new Error("Please sign in to use AI features.");
   const key = process.env["GROQ_API_KEY"];
   if (!key) throw new Error("AI is not configured.");
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
