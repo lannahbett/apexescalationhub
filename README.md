@@ -6,7 +6,7 @@ Apex Escalation Hub is a high-density operations cockpit for manufacturing teams
 
 - **Live app:** https://apexescalationhub.lovable.app
 - **Workspace:** https://apexescalationhub.lovable.app/demo
-- **Evaluators:** on the sign-in page, choose *Enter as judge or evaluator* to open a private sample board without a Google account.
+- **Evaluators:** on the sign-in page, enter the judge access code shared with the submission and choose *Enter as judge or evaluator* to open a private sample board without a Google account.
 
 ---
 

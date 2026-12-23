@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ApexLogo } from "@/components/brand/apex-logo";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +13,10 @@ import { startJudgeSession } from "@/lib/judge-access.functions";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
+  validateSearch: (search: Record<string, unknown>): { judge?: string } => {
+    const code = search["judge"];
+    return typeof code === "string" && code.length <= 200 ? { judge: code } : {};
+  },
   head: () => ({
     meta: [
       { title: "Sign in | Apex Escalation Hub" },
@@ -35,10 +41,12 @@ function AuthPage() {
   const [error, setError] = useState("");
   const judgeFn = useServerFn(startJudgeSession);
   const [judgeBusy, setJudgeBusy] = useState(false);
+  const [judgeCode, setJudgeCode] = useState(Route.useSearch().judge ?? "");
   const judge = async () => {
     setError(""); setJudgeBusy(true);
     try {
-      const { token } = await judgeFn();
+      const { token, reason } = await judgeFn({ data: { code: judgeCode } });
+      if (!token) { setError(reason === "closed" ? "Judge access is not open right now." : "That access code is not correct. Check the code you were given."); return; }
       const { error: e } = await supabase.auth.verifyOtp({ token_hash: token, type: "magiclink" });
       if (e) throw e;
       await viewer.refetch();
@@ -70,12 +78,14 @@ function AuthPage() {
           </Button>
         )}
         {!viewer.data && (
-          <div className="space-y-2 border-t pt-4">
-            <Button type="button" onClick={judge} disabled={judgeBusy} className="min-h-11 w-full">
+          <form className="space-y-2 border-t pt-4" onSubmit={(e) => { e.preventDefault(); void judge(); }}>
+            <Label htmlFor="judge-code">Judge access code</Label>
+            <Input id="judge-code" value={judgeCode} onChange={(e) => setJudgeCode(e.target.value)} autoComplete="off" maxLength={200} className="min-h-11" />
+            <Button type="submit" disabled={judgeBusy || !judgeCode.trim()} className="min-h-11 w-full">
               {judgeBusy ? "Opening the demo…" : "Enter as judge or evaluator (no Google needed)"}
             </Button>
             <p className="text-xs text-muted-foreground">Opens a private sample board saved only in this browser. It never sees or changes team data.</p>
-          </div>
+          </form>
         )}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <p className="text-xs text-muted-foreground">Signing in is required to use Apex. By continuing you accept the <Link to="/terms" className="underline">Terms of Use</Link> and <Link to="/privacy" className="underline">Privacy Notice</Link>.</p>
