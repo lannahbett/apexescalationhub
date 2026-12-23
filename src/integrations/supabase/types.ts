@@ -23,6 +23,7 @@ export type Database = {
           id: string
           summary: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string
           actor_name: string
@@ -47,6 +48,7 @@ export type Database = {
           added_by: string
           email: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           added_by?: string
@@ -65,6 +67,7 @@ export type Database = {
           email: string | null
           sub: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           email?: string | null
@@ -79,19 +82,20 @@ export type Database = {
       }
       board_parts: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at?: string
           updated_by?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           updated_at?: string
           updated_by?: string
@@ -107,6 +111,7 @@ export type Database = {
           rating: number | null
           role: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -130,8 +135,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_board_membership: { Args: never; Returns: boolean }
-      is_board_member: { Args: never; Returns: boolean }
+      claim_board_membership: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_board_member: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
